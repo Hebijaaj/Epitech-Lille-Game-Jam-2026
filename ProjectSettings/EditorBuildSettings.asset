@@ -15,6 +15,9 @@ EditorBuildSettings:
     path: Assets/Scenes/Level1Emergence.unity
     guid: 8d56a3c1d4e480c458cd3a60b0781576
   - enabled: 1
+    path: Assets/Scenes/Level3Inferno.unity
+    guid: ae9c0d4b695b0184b91099f0b487e26e
+  - enabled: 1
     path: Assets/Scenes/Level8Secret.unity
     guid: e80420eb8d83e1f4c8ef508b76b01be3
   m_configObjects:
