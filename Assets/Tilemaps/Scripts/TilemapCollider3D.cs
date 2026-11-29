@@ -64,6 +64,28 @@ public class TilemapCollider3D : MonoBehaviour
             foreach (var r in runs)
                 if (!open.ContainsKey(r)) open[r] = y;
         }
+        foreach (var p in b.allPositionsWithin)
+            if (tilemap.GetTile(p) is SlopeTile slope)
+                AddSlope(container.transform, tilemap, cell, p, slope);
+    }
+
+    void AddSlope(Transform parent, Tilemap tm, Vector3 cell, Vector3Int origin, SlopeTile slope)
+    {
+        Vector3 min = tm.CellToLocal(origin);
+        float s = slope.size * cell.x;
+        float len = s * Mathf.Sqrt(2f);
+        float thick = Mathf.Max(0.5f, s * 0.7f);
+        Vector3 n = slope.risesRight ? new Vector3(-1f, 1f, 0f).normalized : new Vector3(1f, 1f, 0f).normalized;
+        Vector3 mid = new Vector3(min.x + s * 0.5f, min.y + s * 0.5f, 0f);
+
+        var go = new GameObject($"Pente {origin.x},{origin.y}");
+        go.layer = gameObject.layer;
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = mid - n * (thick * 0.5f);
+        go.transform.localRotation = Quaternion.Euler(0f, 0f, slope.risesRight ? 45f : -45f);
+        var box = go.AddComponent<BoxCollider>();
+        box.size = new Vector3(len, thick, depth);
+        boxes.Add(box);
     }
 
     static bool Solid(Tilemap tm, int x, int y)
