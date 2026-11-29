@@ -47,8 +47,27 @@ public static class TilesetBuilder
             decoTiles.Add(t);
         }
 
+        var slopes = ImportFolder(Root + "/Sprites/Slope", n =>
+            n.Contains("2x2") ? new Vector2(0.25f, 0.25f) : new Vector2(0.5f, 0.5f));
+        var slopeTiles = new List<SlopeTile>();
+        foreach (var s in slopes.OrderBy(s => s.name))
+        {
+            var t = LoadOrCreate<SlopeTile>($"{TilesDir}/Pentes/{s.name}.asset");
+            t.sprite = s;
+            t.size = s.name.Contains("2x2") ? 2 : 1;
+            t.risesRight = s.name.Contains("droite");
+            t.colliderType = Tile.ColliderType.None;
+            EditorUtility.SetDirty(t);
+            slopeTiles.Add(t);
+        }
+        var liquids = ImportFolder(Root + "/Sprites/Liquid", _ => new Vector2(0.5f, 144f / 272f));
+        var lave = MakeLiquid("Lave", "lave", "Fire", liquids);
+        var eau = MakeLiquid("Eau", "eau", "Water", liquids);
+
         AssetDatabase.SaveAssets();
-        BuildPalette(groundTile, bgTile, platTile, decoTiles);
+        BuildPalette(groundTile, bgTile, platTile, decoTiles, slopeTiles, lave, eau);
+        if (AssetDatabase.IsValidFolder(Root + "/Sprites/Interactive"))
+            InteractiveTilesBuilder.AddToPalette();   // boutons (menu 8)
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log($"[Tilemaps] OK : {ground.Count} sprites de sol, {platform.Count} de plateforme, {deco.Count} décos. " +
@@ -122,7 +141,7 @@ public static class TilesetBuilder
         return a;
     }
 
-    static void BuildPalette(TileBase ground, TileBase bg, TileBase plat, List<Tile> deco)
+    static void BuildPalette(TileBase ground, TileBase bg, TileBase plat, List<Tile> deco, List<SlopeTile> slopes, TileBase lave, TileBase eau)
     {
         string palPath = $"{PaletteDir}/{PaletteName}.prefab";
         if (AssetDatabase.LoadAssetAtPath<GameObject>(palPath) == null)
@@ -153,6 +172,13 @@ public static class TilesetBuilder
             tm.SetTile(new Vector3Int(x, 2, 0), plat);
         for (int i = 0; i < deco.Count; i++)
             tm.SetTile(new Vector3Int(i, -2, 0), deco[i]);
+        int px = 0;
+        foreach (var sl in slopes) { tm.SetTile(new Vector3Int(px, -5, 0), sl); px += sl.size + 1; }
+        for (int x = 0; x < 3; x++) for (int y = -8; y <= -7; y++)
+        {
+            tm.SetTile(new Vector3Int(x, y, 0), lave);
+            tm.SetTile(new Vector3Int(x + 4, y, 0), eau);
+        }
 
         PrefabUtility.SaveAsPrefabAsset(root, palPath);
         PrefabUtility.UnloadPrefabContents(root);
@@ -170,12 +196,84 @@ public static class TilesetBuilder
         var sol = MakeLayer(gridGo.transform, "Sol", -1, 0f, groundLayer, null);
         var plat = MakeLayer(gridGo.transform, "Plateformes", -1, 0f, groundLayer, null);
         MakeLayer(gridGo.transform, "Deco", 2, -0.01f, -1, null);
+        AddLiquidLayer(gridGo.transform);
         sol.AddComponent<TilemapCollider3D>();
         var pc = plat.AddComponent<TilemapCollider3D>();
         pc.heightFraction = 0.42f;
         pc.oneWay = true;
+        AddDepth(gridGo.transform);
         Selection.activeGameObject = sol;
         Debug.Log("[Tilemaps] Grid ajoutée");
+    }
+
+    [MenuItem("Tools/Tilemaps/6. Ajouter la profondeur (fausse 2D)")]
+    public static void AddDepthMenu()
+    {
+        var grid = Object.FindFirstObjectByType<Grid>();
+        if (grid == null) { Debug.LogError("[Tilemaps] Pas de Grid dans la scène."); return; }
+        AddDepth(grid.transform);
+        Debug.Log("[Tilemaps] Profondeur ajoutée sur Sol, Plateformes et Liquides (visible en Play, ou clic droit > Générer la profondeur).");
+    }
+
+    static void AddDepth(Transform grid)
+    {
+        foreach (var (name, thickness, slices) in new[] { ("Sol", 1f, 8), ("Plateformes", 0.8f, 6), ("Liquides", 0.9f, 6) })
+        {
+            var t = grid.Find(name);
+            if (t == null || t.GetComponent<TilemapDepth>() != null) continue;
+            var d = Undo.AddComponent<TilemapDepth>(t.gameObject);
+            d.thickness = thickness;
+            d.slices = slices;
+        }
+    }
+
+    [MenuItem("Tools/Tilemaps/7. Ajouter un calque de plateformes activables")]
+    public static void AddActivableLayer()
+    {
+        var grid = Object.FindFirstObjectByType<Grid>();
+        if (grid == null) { Debug.LogError("[Tilemaps] Pas de Grid dans la scène."); return; }
+        string name = "Plateformes_Activables";
+        int i = 2;
+        while (grid.transform.Find(name) != null) name = "Plateformes_Activables_" + i++;
+
+        int groundLayer = LayerMask.NameToLayer("Ground");
+        var go = MakeLayer(grid.transform, name, -1, 0f, groundLayer, null);
+        var col = go.AddComponent<TilemapCollider3D>();
+        col.heightFraction = 0.42f;
+        col.oneWay = true;
+        var depth = go.AddComponent<TilemapDepth>();
+        depth.thickness = 0.8f;
+        depth.slices = 6;
+        go.AddComponent<ActivablePlatforms>();
+        Selection.activeGameObject = go;
+        Debug.Log($"[Tilemaps] Calque {name} ajouté : peins-y des Plateformes, puis branche un bouton sur ActivablePlatforms.Activate.");
+    }
+
+    static GameObject AddLiquidLayer(Transform grid)
+    {
+        var liq = MakeLayer(grid, "Liquides", -2, 0.01f, -1, null);
+        liq.AddComponent<LiquidZone>();
+        return liq;
+    }
+
+    [MenuItem("Tools/Tilemaps/5. Ajouter le calque Liquides (lave / eau)")]
+    public static void AddLiquidsToExistingGrid()
+    {
+        var grid = Object.FindFirstObjectByType<Grid>();
+        if (grid == null) { Debug.LogError("[Tilemaps] Pas de Grid : utilise d'abord le menu 2."); return; }
+        if (grid.transform.Find("Liquides") != null) { Debug.Log("[Tilemaps] Le calque Liquides existe déjà."); return; }
+        Selection.activeGameObject = AddLiquidLayer(grid.transform);
+        Debug.Log("[Tilemaps] Calque Liquides ajouté : peins Lave / Eau dedans.");
+    }
+
+    static LiquidTile MakeLiquid(string assetName, string key, string safeTag, List<Sprite> sprites)
+    {
+        var t = LoadOrCreate<LiquidTile>($"{TilesDir}/{assetName}.asset");
+        t.safeTag = safeTag;
+        t.surfaceFrames = sprites.Where(s => s.name.StartsWith($"liquid_{key}_surface_")).OrderBy(s => s.name).ToArray();
+        t.bodyFrames = sprites.Where(s => s.name.StartsWith($"liquid_{key}_fond_")).OrderBy(s => s.name).ToArray();
+        EditorUtility.SetDirty(t);
+        return t;
     }
 
     static GameObject MakeLayer(Transform parent, string name, int order, float z, int layer, Material mat)

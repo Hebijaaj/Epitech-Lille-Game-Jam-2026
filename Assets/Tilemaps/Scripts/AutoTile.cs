@@ -41,6 +41,14 @@ public class AutoTile : TileBase
 
     bool Has(ITilemap tilemap, Vector3Int p) => tilemap.GetTile(p) == this;
 
+    bool SolidNeighbour(ITilemap tilemap, Vector3Int position, Vector3Int offset)
+    {
+        Vector3Int p = position + offset;
+        if (Has(tilemap, p)) return true;
+        SlopeTile slope = SlopeTile.Covering(tilemap, p, out int i, out int j);
+        return slope != null && slope.TouchSolid(i, j, offset.x, offset.y);
+    }
+
     public override void RefreshTile(Vector3Int position, ITilemap tilemap)
     {
         for (int y = -1; y <= 1; y++)
@@ -71,7 +79,7 @@ public class AutoTile : TileBase
         }
         int mask = 0;
         for (int i = 0; i < 8; i++)
-            if (Has(tilemap, position + Offsets[i])) mask |= 1 << i;
+            if (SolidNeighbour(tilemap, position, Offsets[i])) mask |= 1 << i;
         mask = Normalize(mask);
         if (blobSprites == null || blobSprites.Length < 256) return null;
         Sprite s = blobSprites[mask];
