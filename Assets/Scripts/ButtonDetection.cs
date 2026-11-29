@@ -2,13 +2,32 @@ using UnityEngine;
 
 public class ButtonDetection : MonoBehaviour
 {
-    [SerializeField] private CheckLava lava;
+    [Header("Bridge")]
+    [SerializeField] private GameObject bridge;
+
+    [Header("Materials")]
+    [SerializeField] private Material normalMaterial;
+    [SerializeField] private Material pressedMaterial;
+
+    private MeshRenderer buttonRenderer;
+
+    private void Awake()
+    {
+        buttonRenderer = GetComponentInChildren<MeshRenderer>();
+    }
+
+    private void Start()
+    {
+        bridge.SetActive(false);
+        buttonRenderer.material = normalMaterial;
+    }
 
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            lava.SetActive(false);
+            bridge.SetActive(true);
+            buttonRenderer.material = pressedMaterial;
         }
     }
 
@@ -16,7 +35,8 @@ public class ButtonDetection : MonoBehaviour
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            lava.SetActive(true);
+            bridge.SetActive(false);
+            buttonRenderer.material = normalMaterial;
         }
     }
 }

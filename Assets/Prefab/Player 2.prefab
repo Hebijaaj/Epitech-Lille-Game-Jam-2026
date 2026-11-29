@@ -156,7 +156,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf443dc6c00e1b3428fd6d1290532e88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
-  controls: 0
+  controls: 1
   moveSpeed: 5
   jumpHeight: 1.5
   riseGravityMultiplier: 2.5
