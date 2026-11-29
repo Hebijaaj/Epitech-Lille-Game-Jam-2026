@@ -249,6 +249,24 @@ public static class TilesetBuilder
         Debug.Log($"[Tilemaps] Calque {name} ajouté : peins-y des Plateformes, puis branche un bouton sur ActivablePlatforms.Activate.");
     }
 
+    [MenuItem("Tools/Tilemaps/8. Ajouter un calque de liquide activable")]
+    public static void AddActivableLiquidLayer()
+    {
+        var grid = Object.FindFirstObjectByType<Grid>();
+        if (grid == null) { Debug.LogError("[Tilemaps] Pas de Grid dans la scène."); return; }
+        string name = "Liquides_Activables";
+        int i = 2;
+        while (grid.transform.Find(name) != null) name = "Liquides_Activables_" + i++;
+        var go = MakeLayer(grid.transform, name, -2, 0.01f, -1, null);
+        go.AddComponent<LiquidZone>();
+        var depth = go.AddComponent<TilemapDepth>();
+        depth.thickness = 0.9f;
+        depth.slices = 6;
+        go.AddComponent<ActivableLiquid>();
+        Selection.activeGameObject = go;
+        Debug.Log($"[Tilemaps] Calque {name} ajouté : peins-y Lave / Eau, puis branche un événement sur ActivableLiquid.");
+    }
+
     static GameObject AddLiquidLayer(Transform grid)
     {
         var liq = MakeLayer(grid, "Liquides", -2, 0.01f, -1, null);

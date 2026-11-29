@@ -9,4 +9,8 @@ public class LiquidZoneTrigger : MonoBehaviour
     {
         if (zone != null && liquid != null) zone.OnEnterLiquid(liquid, other);
     }
+    void OnTriggerStay(Collider other)
+    {
+        if (zone != null && liquid != null && zone.deadly) zone.OnEnterLiquid(liquid, other);
+    }
 }
