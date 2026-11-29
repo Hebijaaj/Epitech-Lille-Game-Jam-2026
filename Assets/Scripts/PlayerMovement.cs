@@ -4,6 +4,7 @@ using UnityEngine.InputSystem.Controls;
 
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(CapsuleCollider))]
+[RequireComponent(typeof(AudioSource))]
 public class PlayerMovement : MonoBehaviour
 {
     public enum ControlScheme { QD_ZW, Arrows }
@@ -24,18 +25,29 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] private LayerMask groundMask;
     [SerializeField] private float groundCheckDistance = 0.1f;
 
+    [Header("Audio")]
+    [SerializeField] private AudioClip jumpSound;
+    [SerializeField, Range(0f, 1f)] private float jumpVolume = 1f;
+    [SerializeField] private AudioClip walkSound;
+    [SerializeField, Range(0f, 1f)] private float walkVolume = 0.5f;
+    [SerializeField] private float stepInterval = 0.35f;
+
     private Rigidbody rb;
     private CapsuleCollider col;
+    private AudioSource audioSource;
 
     private float moveInput;
     private bool jumpRequested;
     private bool jumpHeld;
     private bool isGrounded;
+    private float stepTimer;
 
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
         col = GetComponent<CapsuleCollider>();
+        audioSource = GetComponent<AudioSource>();
+        audioSource.playOnAwake = false;
 
         PhysicsMaterial noFriction = new PhysicsMaterial("NoFriction")
         {
@@ -99,6 +111,29 @@ public class PlayerMovement : MonoBehaviour
 
         if (jumpPressed)
             jumpRequested = true;
+
+        HandleWalkSound();
+    }
+
+    private void HandleWalkSound()
+    {
+        if (isGrounded && Mathf.Abs(moveInput) > 0.1f)
+        {
+            stepTimer -= Time.deltaTime;
+            if (stepTimer <= 0f)
+            {
+                if (walkSound != null)
+                {
+                    audioSource.pitch = Random.Range(0.92f, 1.08f);
+                    audioSource.PlayOneShot(walkSound, walkVolume);
+                }
+                stepTimer = stepInterval;
+            }
+        }
+        else
+        {
+            stepTimer = 0f;
+        }
     }
 
     private void FixedUpdate()
@@ -120,6 +155,12 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = velocity;
 
             isGrounded = false;
+
+            if (jumpSound != null)
+            {
+                audioSource.pitch = 1f;
+                audioSource.PlayOneShot(jumpSound, jumpVolume);
+            }
         }
 
         float multiplier = riseGravityMultiplier;
