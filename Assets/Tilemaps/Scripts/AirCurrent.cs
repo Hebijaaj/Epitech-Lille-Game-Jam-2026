@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Courant d'air : pousse les joueurs (et les caisses) dans une direction tant qu'ils sont dans la zone.
-// S'exécute après PlayerMovement (qui remet la vitesse X à chaque frame).
 [DefaultExecutionOrder(100)]
 [RequireComponent(typeof(BoxCollider))]
 public class AirCurrent : MonoBehaviour
@@ -112,7 +110,7 @@ public class AirCurrent : MonoBehaviour
             if (Mathf.Abs(d.y) > 0.01f)
             {
                 v.y = Mathf.MoveTowards(v.y, d.y * vitesse, acceleration * dt);
-                if (d.y > 0f) v.y += 40f * dt * d.y; // compense la gravité renforcée du joueur
+                if (d.y > 0f) v.y += 40f * dt * d.y;
             }
             rb.linearVelocity = v;
         }
