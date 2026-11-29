@@ -23,9 +23,9 @@ public class ButtonDetection : MonoBehaviour
         buttonRenderer.material = normalMaterial;
     }
 
-    [Tooltip("Appelé quand un joueur appuie sur le bouton (ex. Plateformes_Activables > Activate).")]
+    [Tooltip("Appelé quand un joueur appuie sur le bouton.")]
     public UnityEvent onPressed;
-    [Tooltip("Appelé quand le joueur quitte le bouton (ex. Plateformes_Activables > Deactivate).")]
+    [Tooltip("Appelé quand le joueur quitte le bouton.")]
     public UnityEvent onReleased;
 
     private void OnCollisionEnter(Collision collision)
