@@ -1,11 +1,7 @@
 using UnityEngine;
 
-/// <summary>
-/// Pilote un Animator 2D (Idle / Move / Sprint) à partir du déplacement du perso,
-/// et retourne le sprite selon la direction.
-/// À mettre sur l'objet qui porte le SpriteRenderer + Animator (souvent un enfant du joueur).
-/// Paramètres attendus dans l'Animator : "Speed" (float) et "IsSprinting" (bool).
-/// </summary>
+// For characters animation with spritesheet
+
 [RequireComponent(typeof(Animator))]
 [RequireComponent(typeof(SpriteRenderer))]
 public class CharacterAnimator : MonoBehaviour
@@ -36,7 +32,7 @@ public class CharacterAnimator : MonoBehaviour
     private Vector3 lastPosition;
     private bool sprintRequested;
 
-    /// <summary>À appeler depuis le script de déplacement (ex : touche Shift).</summary>
+    // À appeler depuis le script de déplacement
     public void SetSprinting(bool value) => sprintRequested = value;
 
     private void Awake()
@@ -53,12 +49,9 @@ public class CharacterAnimator : MonoBehaviour
         float vx = HorizontalVelocity();
         float speed = Mathf.Abs(vx);
         bool moving = speed > moveThreshold;
-
         bool sprinting = moving && (sprintRequested || (autoSprintSpeed > 0f && speed >= autoSprintSpeed));
-
         animator.SetFloat(SpeedHash, speed);
         animator.SetBool(SprintHash, sprinting);
-
         if (moving)
             sprite.flipX = artFacesRight ? vx < 0f : vx > 0f;
     }
@@ -67,8 +60,6 @@ public class CharacterAnimator : MonoBehaviour
     {
         if (body3D != null) return body3D.linearVelocity.x;
         if (body2D != null) return body2D.linearVelocity.x;
-
-        // Pas de Rigidbody : on déduit la vitesse du déplacement du transform.
         Vector3 pos = transform.position;
         float vx = Time.deltaTime > 0f ? (pos.x - lastPosition.x) / Time.deltaTime : 0f;
         lastPosition = pos;

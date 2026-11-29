@@ -100,9 +100,9 @@ TextureImporter:
       name: Ghost_Move_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 49
         y: 0
-        width: 500
+        width: 479
         height: 316
       alignment: 7
       pivot: {x: 0.5, y: 0}
@@ -124,7 +124,7 @@ TextureImporter:
         serializedVersion: 2
         x: 1000
         y: 0
-        width: 500
+        width: 484
         height: 316
       alignment: 7
       pivot: {x: 0.5, y: 0}
@@ -144,9 +144,9 @@ TextureImporter:
       name: Ghost_Move_2
       rect:
         serializedVersion: 2
-        x: 500
+        x: 541
         y: 0
-        width: 500
+        width: 459
         height: 316
       alignment: 7
       pivot: {x: 0.5, y: 0}
@@ -166,9 +166,9 @@ TextureImporter:
       name: Ghost_Move_3
       rect:
         serializedVersion: 2
-        x: 1500
+        x: 1485
         y: 0
-        width: 500
+        width: 492
         height: 316
       alignment: 7
       pivot: {x: 0.5, y: 0}
