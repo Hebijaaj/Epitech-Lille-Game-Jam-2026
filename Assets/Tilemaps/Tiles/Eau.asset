@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff1c39eb988ff944091ab240937840a9, type: 3}
+  m_Name: Eau
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidTile
+  safeTag: Water
+  surfaceFrames:
+  - {fileID: 21300000, guid: a4a1d3c09527afe4eaf0aa82eaad74d0, type: 3}
+  - {fileID: 21300000, guid: 7f255fec339a84e4495c04393b8878cc, type: 3}
+  - {fileID: 21300000, guid: 1dc06fa452489e1469dcea4639ea2d5a, type: 3}
+  - {fileID: 21300000, guid: 37fb0300db2f5d3449ca0de4649e7994, type: 3}
+  - {fileID: 21300000, guid: e2065b47a76976a4d90b60cece110647, type: 3}
+  - {fileID: 21300000, guid: d21655a4aba977645aace43134a56ef4, type: 3}
+  bodyFrames:
+  - {fileID: 21300000, guid: 8360249c3a8aee5488f5f5bdcf2d1174, type: 3}
+  - {fileID: 21300000, guid: 1b944c8604040db4b8c5677555b02fe0, type: 3}
+  - {fileID: 21300000, guid: 2b7b8700543ad2f46b26dfa8d6624c43, type: 3}
+  - {fileID: 21300000, guid: de7ee9b0a5cb1c7409f10d193674104e, type: 3}
+  - {fileID: 21300000, guid: 202ad5d7947d3d0459711ec7ee7bffb0, type: 3}
+  - {fileID: 21300000, guid: 27378e21e5be2bc4db3f06fbb01dcf98, type: 3}
+  animationSpeed: 6
+  surfaceHeight: 0.72

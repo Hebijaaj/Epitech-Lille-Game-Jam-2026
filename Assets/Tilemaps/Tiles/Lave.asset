@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff1c39eb988ff944091ab240937840a9, type: 3}
+  m_Name: Lave
+  m_EditorClassIdentifier: Assembly-CSharp::LiquidTile
+  safeTag: Fire
+  surfaceFrames:
+  - {fileID: 21300000, guid: a6d0ec36fb5b3764b9905f74014bb701, type: 3}
+  - {fileID: 21300000, guid: 2bf90daee6ae8ad409464c7af96e1366, type: 3}
+  - {fileID: 21300000, guid: ce08cae01e203ab45976aab459afe569, type: 3}
+  - {fileID: 21300000, guid: 2185f2b89bde56a478e2eec904e36c86, type: 3}
+  - {fileID: 21300000, guid: 6364b9e78f94f7342847a580c48610f3, type: 3}
+  - {fileID: 21300000, guid: 760ff077006c03d40b82f0615e94b1d2, type: 3}
+  bodyFrames:
+  - {fileID: 21300000, guid: 1b5ebfccb7c04554a8025ef46874273e, type: 3}
+  - {fileID: 21300000, guid: 48565a6ae7adcad4b909a7a6f0250185, type: 3}
+  - {fileID: 21300000, guid: 7e17b4c0c5984ef4cb4e0049979f6ac1, type: 3}
+  - {fileID: 21300000, guid: 1f1d41c43bc6b9944994661ba341a7db, type: 3}
+  - {fileID: 21300000, guid: 823c9a49a1e99d046a3b2b57d10cab60, type: 3}
+  - {fileID: 21300000, guid: 54636c48aef1cf144bce82df2d24ca0b, type: 3}
+  animationSpeed: 6
+  surfaceHeight: 0.72
