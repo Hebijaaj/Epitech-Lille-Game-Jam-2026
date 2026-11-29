@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67e4d01950669034aa7128dd71233b62, type: 3}
+  m_Name: Bouton_Pression
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonTile
+  mode: 1
+  icon: {fileID: 21300000, guid: e8a1ffe07773d4e4783eacd9bf0e9683, type: 3}
+  socle: {fileID: 21300000, guid: eb3b27de650b5094cbc44640776c5474, type: 3}
+  cap: {fileID: 21300000, guid: 3e86409d426f54746bd7e147805b84e5, type: 3}
+  front: {fileID: 21300000, guid: 030f4a42baf72d149ad69e60c59c082d, type: 3}
+  glow: {fileID: 21300000, guid: 4e2d653d5bdbb7b4b8970ff4efdd8794, type: 3}
+  pressDepth: 0.0546875

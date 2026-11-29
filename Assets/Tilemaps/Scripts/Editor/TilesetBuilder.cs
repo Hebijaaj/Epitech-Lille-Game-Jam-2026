@@ -66,6 +66,8 @@ public static class TilesetBuilder
 
         AssetDatabase.SaveAssets();
         BuildPalette(groundTile, bgTile, platTile, decoTiles, slopeTiles, lave, eau);
+        if (AssetDatabase.IsValidFolder(Root + "/Sprites/Interactive"))
+            InteractiveTilesBuilder.AddToPalette();   // boutons (menu 8)
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log($"[Tilemaps] OK : {ground.Count} sprites de sol, {platform.Count} de plateforme, {deco.Count} décos. " +
