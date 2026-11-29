@@ -6,12 +6,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-/// <summary>
-/// Outil : Tools > Animations > Créer Idle / Move / Sprint
-/// Découpe 3 spritesheets en bande horizontale (1 rangée, N frames de même largeur),
-/// crée les 3 clips en boucle et un Animator Controller avec les transitions
-/// pilotées par "Speed" (float) et "IsSprinting" (bool).
-/// </summary>
+// EDITOR TOOLS ONLY
 public class SpriteAnimationBuilder : EditorWindow
 {
     [System.Serializable]
@@ -27,7 +22,7 @@ public class SpriteAnimationBuilder : EditorWindow
     private string characterName = "Ghost";
     private readonly Anim idle = new Anim("Idle", 4, 6f);
     private readonly Anim move = new Anim("Move", 4, 10f);
-    private readonly Anim sprint = new Anim("Sprint", 6, 14f);
+    private readonly Anim sprint = new Anim("Sprint", 3, 10f);
     private float pixelsPerUnit = 300f;
     private DefaultAsset outputFolder;
 
@@ -42,7 +37,6 @@ public class SpriteAnimationBuilder : EditorWindow
         EditorGUILayout.Space();
         DrawAnim(idle); DrawAnim(move); DrawAnim(sprint);
         EditorGUILayout.Space();
-
         bool ready = idle.sheet && move.sheet && sprint.sheet;
         using (new EditorGUI.DisabledScope(!ready))
             if (GUILayout.Button("Créer", GUILayout.Height(30))) Build();
@@ -59,9 +53,7 @@ public class SpriteAnimationBuilder : EditorWindow
 
     private void Build()
     {
-        string folder = outputFolder ? AssetDatabase.GetAssetPath(outputFolder)
-                                     : Path.GetDirectoryName(AssetDatabase.GetAssetPath(idle.sheet)).Replace('\\', '/');
-
+        string folder = outputFolder ? AssetDatabase.GetAssetPath(outputFolder) : Path.GetDirectoryName(AssetDatabase.GetAssetPath(idle.sheet)).Replace('\\', '/');
         var clips = new Dictionary<string, AnimationClip>();
         foreach (var a in new[] { idle, move, sprint })
         {
@@ -69,7 +61,6 @@ public class SpriteAnimationBuilder : EditorWindow
             clips[a.name] = CreateClip(a, sprites, $"{folder}/{characterName}_{a.name}.anim");
         }
         var controller = CreateController(clips, $"{folder}/{characterName}.controller");
-
         AssetDatabase.SaveAssets();
         Selection.activeObject = controller;
         EditorGUIUtility.PingObject(controller);
@@ -88,9 +79,6 @@ public class SpriteAnimationBuilder : EditorWindow
         imp.filterMode = FilterMode.Bilinear;
         imp.textureCompression = TextureImporterCompression.Uncompressed;
         imp.maxTextureSize = 4096;
-
-        // Taille réelle du PNG (a.sheet.width peut être une version redimensionnée à l'import,
-        // ex. 1437 px ramené à 1024 en mode Default -> découpe fausse et aucun sprite).
         imp.npotScale = TextureImporterNPOTScale.None;
         imp.GetSourceTextureWidthAndHeight(out int srcW, out int srcH);
         int w = srcW / a.frames, h = srcH;
@@ -107,7 +95,6 @@ public class SpriteAnimationBuilder : EditorWindow
         imp.spritesheet = metas;
 #pragma warning restore 618
         imp.SaveAndReimport();
-
         var prefix = $"{characterName}_{a.name}_";
         var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>()
             .Where(s => s.name.StartsWith(prefix))
@@ -122,17 +109,13 @@ public class SpriteAnimationBuilder : EditorWindow
         var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
         if (clip == null) { clip = new AnimationClip(); AssetDatabase.CreateAsset(clip, path); }
         clip.frameRate = a.fps;
-
         float step = 1f / a.fps;
         var keys = new ObjectReferenceKeyframe[sprites.Length + 1];
         for (int i = 0; i < sprites.Length; i++)
             keys[i] = new ObjectReferenceKeyframe { time = i * step, value = sprites[i] };
-        // clé finale = dernière image, pour qu'elle dure autant que les autres avant la boucle
         keys[sprites.Length] = new ObjectReferenceKeyframe { time = sprites.Length * step, value = sprites[sprites.Length - 1] };
-
         var binding = EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite");
         AnimationUtility.SetObjectReferenceCurve(clip, binding, keys);
-
         var settings = AnimationUtility.GetAnimationClipSettings(clip);
         settings.loopTime = true;
         AnimationUtility.SetAnimationClipSettings(clip, settings);
@@ -146,14 +129,12 @@ public class SpriteAnimationBuilder : EditorWindow
         var ctrl = AnimatorController.CreateAnimatorControllerAtPath(path);
         ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
         ctrl.AddParameter("IsSprinting", AnimatorControllerParameterType.Bool);
-
         var sm = ctrl.layers[0].stateMachine;
         var sIdle = sm.AddState("Idle", new Vector3(300, 0));
         var sMove = sm.AddState("Move", new Vector3(300, 120));
         var sSprint = sm.AddState("Sprint", new Vector3(300, 240));
         sIdle.motion = clips["Idle"]; sMove.motion = clips["Move"]; sSprint.motion = clips["Sprint"];
         sm.defaultState = sIdle;
-
         const float t = 0.1f;
         Link(sIdle, sMove).AddCondition(AnimatorConditionMode.Greater, t, "Speed");
         Link(sMove, sIdle).AddCondition(AnimatorConditionMode.Less, t, "Speed");
@@ -166,7 +147,6 @@ public class SpriteAnimationBuilder : EditorWindow
         return ctrl;
     }
 
-    // Animation image par image : pas de fondu, pas d'attente de fin de clip.
     private static AnimatorStateTransition Link(AnimatorState from, AnimatorState to)
     {
         var tr = from.AddTransition(to);
