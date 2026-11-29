@@ -9,12 +9,43 @@ public class PoisonRiseZone : MonoBehaviour
     [Tooltip("Vitesse de montée (unités / s).")]
     public float vitesse = 1.3f;
 
+    [Tooltip("Bouton qui fait redescendre le poison après cette zone : dès qu'il est appuyé, la zone ne fait plus jamais monter le poison. Vide = le bouton « Descendre » le plus proche est trouvé tout seul.")]
+    public TileButton annuleePar;
+
     [HideInInspector] public float niveauAvant;
     bool armed = true;
     bool fini;
     static readonly string[] PlayerTags = { "Player", "Fire", "Water" };
 
     void Awake() => GetComponent<BoxCollider>().isTrigger = true;
+
+    void Start()
+    {
+        if (annuleePar == null) annuleePar = TrouverBoutonDescendre();
+        if (annuleePar != null)
+        {
+            if (annuleePar.IsPressed) Terminer();
+            annuleePar.onPressed.AddListener(Terminer);
+        }
+    }
+
+    TileButton TrouverBoutonDescendre()
+    {
+        if (poison == null) return null;
+        TileButton best = null;
+        float bestD = float.MaxValue;
+        foreach (var b in FindObjectsByType<TileButton>(FindObjectsSortMode.None))
+        {
+            bool descend = false;
+            for (int i = 0; i < b.onPressed.GetPersistentEventCount(); i++)
+                if (b.onPressed.GetPersistentTarget(i) == poison && b.onPressed.GetPersistentMethodName(i) == nameof(PoisonFlood.Descendre))
+                    descend = true;
+            if (!descend) continue;
+            float d = Vector2.Distance(b.transform.position, transform.position);
+            if (d < bestD) { bestD = d; best = b; }
+        }
+        return best;
+    }
 
     void OnTriggerEnter(Collider other)
     {
