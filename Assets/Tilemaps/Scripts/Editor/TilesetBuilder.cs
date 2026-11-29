@@ -199,8 +199,30 @@ public static class TilesetBuilder
         var pc = plat.AddComponent<TilemapCollider3D>();
         pc.heightFraction = 0.42f;
         pc.oneWay = true;
+        AddDepth(gridGo.transform);
         Selection.activeGameObject = sol;
         Debug.Log("[Tilemaps] Grid ajoutée");
+    }
+
+    [MenuItem("Tools/Tilemaps/6. Ajouter la profondeur (fausse 2D)")]
+    public static void AddDepthMenu()
+    {
+        var grid = Object.FindFirstObjectByType<Grid>();
+        if (grid == null) { Debug.LogError("[Tilemaps] Pas de Grid dans la scène."); return; }
+        AddDepth(grid.transform);
+        Debug.Log("[Tilemaps] Profondeur ajoutée sur Sol, Plateformes et Liquides (visible en Play, ou clic droit > Générer la profondeur).");
+    }
+
+    static void AddDepth(Transform grid)
+    {
+        foreach (var (name, thickness, slices) in new[] { ("Sol", 1f, 8), ("Plateformes", 0.8f, 6), ("Liquides", 0.9f, 6) })
+        {
+            var t = grid.Find(name);
+            if (t == null || t.GetComponent<TilemapDepth>() != null) continue;
+            var d = Undo.AddComponent<TilemapDepth>(t.gameObject);
+            d.thickness = thickness;
+            d.slices = slices;
+        }
     }
 
     static GameObject AddLiquidLayer(Transform grid)
