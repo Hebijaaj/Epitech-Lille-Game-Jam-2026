@@ -13,6 +13,9 @@ public class LiquidZone : MonoBehaviour
     public Transform respawnPoint;
 
     public float depth = 2f;
+
+    [Tooltip("Décoché : le liquide ne tue plus personne (piloté par ActivableLiquid).")]
+    public bool deadly = true;
     public UnityEvent<GameObject> onPlayerKilled;
 
     const string ContainerName = "_LiquidTriggers";
@@ -74,7 +77,7 @@ public class LiquidZone : MonoBehaviour
         bool isPlayer = false;
         foreach (var t in playerTags)
             if (target.CompareTag(t)) { isPlayer = true; break; }
-        if (!isPlayer || target.CompareTag(liquid.safeTag)) return;
+        if (!deadly || !isPlayer || target.CompareTag(liquid.safeTag)) return;
 
         onPlayerKilled?.Invoke(target);
         if (respawnPoint != null)

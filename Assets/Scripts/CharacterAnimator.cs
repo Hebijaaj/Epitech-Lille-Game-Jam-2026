@@ -31,8 +31,6 @@ public class CharacterAnimator : MonoBehaviour
     private SpriteRenderer sprite;
     private Vector3 lastPosition;
     private bool sprintRequested;
-
-    // À appeler depuis le script de déplacement
     public void SetSprinting(bool value) => sprintRequested = value;
 
     private void Awake()
