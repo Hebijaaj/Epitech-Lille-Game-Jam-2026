@@ -66,6 +66,8 @@ public static class TilesetBuilder
 
         AssetDatabase.SaveAssets();
         BuildPalette(groundTile, bgTile, platTile, decoTiles, slopeTiles, lave, eau);
+        if (AssetDatabase.IsValidFolder(Root + "/Sprites/Interactive"))
+            InteractiveTilesBuilder.AddToPalette();   // boutons (menu 8)
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log($"[Tilemaps] OK : {ground.Count} sprites de sol, {platform.Count} de plateforme, {deco.Count} décos. " +
@@ -223,6 +225,28 @@ public static class TilesetBuilder
             d.thickness = thickness;
             d.slices = slices;
         }
+    }
+
+    [MenuItem("Tools/Tilemaps/7. Ajouter un calque de plateformes activables")]
+    public static void AddActivableLayer()
+    {
+        var grid = Object.FindFirstObjectByType<Grid>();
+        if (grid == null) { Debug.LogError("[Tilemaps] Pas de Grid dans la scène."); return; }
+        string name = "Plateformes_Activables";
+        int i = 2;
+        while (grid.transform.Find(name) != null) name = "Plateformes_Activables_" + i++;
+
+        int groundLayer = LayerMask.NameToLayer("Ground");
+        var go = MakeLayer(grid.transform, name, -1, 0f, groundLayer, null);
+        var col = go.AddComponent<TilemapCollider3D>();
+        col.heightFraction = 0.42f;
+        col.oneWay = true;
+        var depth = go.AddComponent<TilemapDepth>();
+        depth.thickness = 0.8f;
+        depth.slices = 6;
+        go.AddComponent<ActivablePlatforms>();
+        Selection.activeGameObject = go;
+        Debug.Log($"[Tilemaps] Calque {name} ajouté : peins-y des Plateformes, puis branche un bouton sur ActivablePlatforms.Activate.");
     }
 
     static GameObject AddLiquidLayer(Transform grid)
