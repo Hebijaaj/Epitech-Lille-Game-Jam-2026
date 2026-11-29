@@ -3,10 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Charge une scène avec un fondu (sortie -> chargement -> entrée)
-// Branchable depuis n'importe quel bouton :
-//   - OnClick -> SceneTransition.LoadTarget()
-//   - OnClick -> SceneTransition.LoadScene(string)
 public class SceneTransition : MonoBehaviour
 {
     [Header("Scène cible (pour LoadTarget)")]
@@ -28,7 +24,7 @@ public class SceneTransition : MonoBehaviour
         if (isTransitioning || string.IsNullOrEmpty(sceneName)) return;
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
         {
-            Debug.LogError($"[SceneTransition] La scène \"{sceneName}\" n'est pas dans Build Profiles / Build Settings.");
+            Debug.LogError($"[SceneTransition] La scène \"{sceneName}\" n'est pas dans Build Profiles / Build Settings");
             return;
         }
         Fader.Create(fadeColor).Run(sceneName, fadeOutDuration, fadeInDuration, curve);
