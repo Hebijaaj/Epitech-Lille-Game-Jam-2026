@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6a520d45b11bae4c8eb5036f9e0ff28, type: 3}
+  m_Name: Courant_Haut
+  m_EditorClassIdentifier: Assembly-CSharp::MecaniqueTile
+  type: 2
+  icon: {fileID: 21300000, guid: 2e39cca3532020e419db46f29307d340, type: 3}
+  caisse: {fileID: 0}
+  masseCaisse: 20
+  fragileSeule: {fileID: 0}
+  fragileGauche: {fileID: 0}
+  fragileMilieu: {fileID: 0}
+  fragileDroite: {fileID: 0}
+  delai: 0.6
+  reapparition: 3
+  direction: {x: 0, y: 1}
+  vitesse: 7
+  trainee: {fileID: 21300000, guid: 1d215619abb82234ea2c7a72791ecee4, type: 3}

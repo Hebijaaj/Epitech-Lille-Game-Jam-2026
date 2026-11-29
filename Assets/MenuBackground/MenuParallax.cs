@@ -39,7 +39,7 @@ public class MenuParallax : MonoBehaviour
         current = Vector2.Lerp(current, target, 1f - Mathf.Exp(-smooth * Time.unscaledDeltaTime));
         for (int i = 0; i < layers.Length; i++)
         {
-            float k = layers.Length > 1 ? (float)i / (layers.Length - 1) : 1f; // 0 = loin, 1 = proche
+            float k = layers.Length > 1 ? (float)i / (layers.Length - 1) : 1f;
             float amount = width[i] * maxOffset * 0.01f * k;
             layers[i].localPosition = basePos[i] + new Vector3(-current.x, -current.y * 0.5f, 0f) * amount;
         }
