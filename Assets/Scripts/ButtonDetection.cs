@@ -32,8 +32,8 @@ public class ButtonDetection : MonoBehaviour
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            if (lava != null) lava.SetActive(false);
-            onPressed?.Invoke();
+            bridge.SetActive(true);
+            buttonRenderer.material = pressedMaterial;
         }
     }
 
@@ -41,8 +41,8 @@ public class ButtonDetection : MonoBehaviour
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            if (lava != null) lava.SetActive(true);
-            onReleased?.Invoke();
+            bridge.SetActive(false);
+            buttonRenderer.material = normalMaterial;
         }
     }
 }
