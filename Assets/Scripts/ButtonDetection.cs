@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class ButtonDetection : MonoBehaviour
 {
@@ -22,12 +23,17 @@ public class ButtonDetection : MonoBehaviour
         buttonRenderer.material = normalMaterial;
     }
 
+    [Tooltip("Appelé quand un joueur appuie sur le bouton (ex. Plateformes_Activables > Activate).")]
+    public UnityEvent onPressed;
+    [Tooltip("Appelé quand le joueur quitte le bouton (ex. Plateformes_Activables > Deactivate).")]
+    public UnityEvent onReleased;
+
     private void OnCollisionEnter(Collision collision)
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            bridge.SetActive(true);
-            buttonRenderer.material = pressedMaterial;
+            if (lava != null) lava.SetActive(false);
+            onPressed?.Invoke();
         }
     }
 
@@ -35,8 +41,8 @@ public class ButtonDetection : MonoBehaviour
     {
         if (collision.gameObject.layer == LayerMask.NameToLayer("Player"))
         {
-            bridge.SetActive(false);
-            buttonRenderer.material = normalMaterial;
+            if (lava != null) lava.SetActive(true);
+            onReleased?.Invoke();
         }
     }
 }
