@@ -8,18 +8,25 @@ public class InteractiveTilemap : MonoBehaviour
 {
     const string ContainerName = "_Interactifs";
     Tilemap tilemap;
+    bool startedInPlay;
 
     void OnEnable()
     {
         tilemap = GetComponent<Tilemap>();
         Tilemap.tilemapTileChanged += OnTilesChanged;
+        if (!Application.isPlaying)
+        {
 #if UNITY_EDITOR
-        if (!Application.isPlaying) { UnityEditor.EditorApplication.delayCall += Sync; }
-        else
+            UnityEditor.EditorApplication.delayCall += Sync;
 #endif
+            return;
+        }
+        if (startedInPlay) return;
+        startedInPlay = true;
         Sync();
-        var r = GetComponent<TilemapRenderer>();
-        if (r != null) r.enabled = !Application.isPlaying;
+        tilemap.CompressBounds();
+        foreach (var p in tilemap.cellBounds.allPositionsWithin)
+            if (tilemap.GetTile(p) is ButtonTile) tilemap.SetTile(p, null);
     }
 
     void OnDisable()
